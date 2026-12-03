@@ -3,6 +3,8 @@
 @inject HANKAN.Web.AccessModeRuntime AccessMode
 @{
     var current = await Access.CurrentAsync(User);
+    var page = ViewContext.RouteData.Values["page"] as string;
+    var visualSample = page is "/Files" or "/Login" or "/Shares" or "/Admin/Audit" or "/Share";
 }
 <!DOCTYPE html>
 <html lang="ko">
@@ -13,7 +15,7 @@
     <title>@ViewData["Title"] · 한칸(HANKAN)</title>
     <link rel="stylesheet" href="/css/site.css" />
 </head>
-<body class="@(ViewData["StorageLayout"] is true ? "storage-page" : "")">
+<body class="@(ViewData["StorageLayout"] is true ? "storage-page" : "") @(visualSample ? "visual-sample" : "")">
     <header class="site-header">
         <div class="site-header__inner">
             <span class="brand">HAN:KAN</span>
@@ -24,15 +26,15 @@
                     <a href="/Public">공개 파일</a>
                     @if (current is null)
                     {
-                        <a href="/Login">로그인</a><a href="/Register">가입</a>
+                        <a href="/Login" aria-current="@(page == "/Login" ? "page" : null)">로그인</a><a href="/Register">가입</a>
                     }
                     else
                     {
                         @if (current.IsAdmin) { <a href="/Admin/Configuration">구성 정보</a> }
                         else { <a href="/">내 상태</a> }
-                        @if (current.IsAdmin || current.State is "viewer" or "owner") { <a href="/Files">공용 파일</a> }
-                        @if (current.IsAdmin || current.State == "owner") { <a href="/Shares">@(current.IsAdmin ? "전체 공유" : "내 공유")</a> }
-                        @if (current.IsAdmin) { <a href="/Admin/Users">사용자</a><a href="/Admin/Audit">감사 기록</a> }
+                        @if (current.IsAdmin || current.State is "viewer" or "owner") { <a href="/Files" aria-current="@(page == "/Files" ? "page" : null)">공용 파일</a> }
+                        @if (current.IsAdmin || current.State == "owner") { <a href="/Shares" aria-current="@(page == "/Shares" ? "page" : null)">@(current.IsAdmin ? "전체 공유" : "내 공유")</a> }
+                        @if (current.IsAdmin) { <a href="/Admin/Users">사용자</a><a href="/Admin/Audit" aria-current="@(page == "/Admin/Audit" ? "page" : null)">감사 기록</a> }
                         <form method="post" action="/Access?handler=Logout">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="header-nav__logout">로그아웃</button>
