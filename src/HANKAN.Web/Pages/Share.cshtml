@@ -2,10 +2,9 @@
 @model HANKAN.Web.Pages.ShareModel
 @{
     ViewData["Title"] = "공유 파일";
-    ViewData["Phase"] = "SHARE / 다운로드";
+    ViewData["Phase"] = "다운로드";
 }
-<section class="intro" aria-labelledby="page-title">
-    <p class="eyebrow">HANKAN / SHARED FILE</p>
+<section class="intro @(Model.Item is null ? "share-unavailable" : "")" aria-labelledby="page-title">
     <h1 id="page-title">@(Model.Item is null ? "이 공유는 사용할 수 없습니다" : "공유 파일")</h1>
     @if (Model.Item is null) { <p class="lead">보낸 사람에게 새 링크를 요청하세요.</p> }
 </section>
