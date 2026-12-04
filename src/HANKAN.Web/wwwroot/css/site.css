@@ -483,7 +483,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     background: var(--canvas);
 
     & .site-header { background: var(--surface); box-shadow: var(--panel-shadow); }
-    &:not(.storage-page) .page-shell, & .storage-main, & .storage-sidebar {
+    &:not(.storage-page) .page-shell, & .storage-main {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--panel-radius);
@@ -513,7 +513,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
 
     & .storage-shell { gap: var(--space-4); margin: var(--space-4); align-items: start; }
     & .storage-main { padding: var(--panel-pad); }
-    & .storage-sidebar { padding: var(--space-4) var(--space-3); }
+    & .storage-sidebar { padding: var(--space-4) var(--space-3); border: 0; background: transparent; }
     & .storage-sidebar h2 { padding-inline: var(--space-2); }
     & .storage-list { padding-bottom: 0; }
     & .storage-selection { border-radius: var(--radius); }
@@ -535,6 +535,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     }
     & .user-initial::before { content: attr(data-initial); }
     & .user-identity p { grid-column: 2; margin: 0; }
+    & .user-destructive { color: var(--error-ink); border-color: var(--error-ink); }
     & :is(.user-row, .audit-row) .state-mark {
         align-items: center; padding: .125rem var(--space-2); border-radius: 1em; background: var(--surface-muted);
         color: var(--ink-muted); font-size: var(--type-small); line-height: 1.5; white-space: nowrap;
@@ -546,6 +547,8 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .audit-verdict.state-mark--ok { background: var(--ok-wash); color: var(--ok-ink); }
     & .audit-row--mismatch { background: var(--error-wash); }
     & .audit-row--mismatch .audit-row__text[data-label="사건"] { color: var(--error-ink); }
+    & .audit-verdict.state-mark--error p:not(.state-mark) { color: var(--ink); }
+    & .audit-sequence { color: var(--error-ink); font-weight: 700; }
     & .audit-pages { margin-bottom: 0; border: 0; padding-bottom: 0; }
 
     @media (hover: hover) {
@@ -563,11 +566,22 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     }
     @media (max-width: 600px) {
         &:not(.storage-page) .page-shell { width: calc(100% - 2 * var(--space-3)); margin-block: var(--space-4); }
+        &:not(.storage-page) .page-shell:has(.auth-panel) { margin-block-start: var(--space-6); }
         & .storage-shell { gap: var(--space-3); margin: var(--space-3); }
         & .storage-sidebar { padding: var(--space-2); }
+        & .storage-selection:has(#selection-clear:disabled):not(:has(details[open])) {
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0 var(--space-2);
+            & .storage-selection__summary { display: contents; }
+            & .storage-selection__actions { grid-area: 1 / 2; }
+            & #selection-scope { grid-area: 2 / 1 / auto / -1; }
+        }
         & .user-row { gap: var(--space-3); }
-        & .user-actions .action-form { max-width: 100%; }
+        & .user-actions { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+        & .user-actions .action-form:has(select) { display: contents; }
+        & .user-actions label { grid-column: 1 / -1; }
         & .audit-details { column-gap: var(--space-2); }
+        & [aria-labelledby="audit-title"] .info-anchor:not(:has(details[open])) { flex-basis: auto; }
         & .audit-row [data-label]::before { color: var(--ink-muted); font-weight: 400; }
     }
 }
