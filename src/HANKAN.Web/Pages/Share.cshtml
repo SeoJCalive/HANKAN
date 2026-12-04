@@ -15,7 +15,7 @@
         <dl class="status-list">
             <div class="status-row"><dt>파일 이름</dt><dd>@Model.Item.Name</dd></div>
             <div class="status-row"><dt>크기</dt><dd>@await Html.PartialAsync("_ByteSize", (Model.Item.SizeBytes, "파일 크기"))</dd></div>
-            <div class="status-row"><dt class="info-anchor"><span>만료</span> @await Html.PartialAsync("_InfoTip", ("만료", "만료 시각 전까지 파일을 다운로드할 수 있습니다.", (string?)null))</dt><dd>@Model.Item.ExpiresUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm")</dd></div>
+            <div class="status-row"><dt>만료</dt><dd>@Model.Item.ExpiresUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm")</dd></div>
         </dl>
     </section>
     @if (Model.Item.PasswordNeeded && !HANKAN.Web.AccessModeRuntime.PasswordsAllowed(HttpContext))
@@ -35,10 +35,7 @@
                 <div data-pow-captcha>
                     <input type="hidden" name="Challenge" value="@Model.PowChallenge" />
                     <input type="hidden" name="Solution" value="" />
-                    <div class="info-anchor">
-                        <button type="submit" class="button-primary" data-pow-start aria-describedby="pow-help pow-status">추가 확인 후 다운로드</button>
-                        @await Html.PartialAsync("_InfoTip", ("추가 확인 후 다운로드", "추가 확인을 누르면 계산 후 폼을 제출합니다.", "pow-help"))
-                    </div>
+                    <button type="submit" class="button-primary" data-pow-start aria-describedby="pow-status">추가 확인 후 다운로드</button>
                     <p id="pow-status" role="status" aria-live="polite"></p>
                     <noscript>추가 확인에는 JavaScript가 필요합니다. 사용을 켜거나 실패 집계 만료 후 다시 시도하세요.</noscript>
                 </div>

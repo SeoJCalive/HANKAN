@@ -5,10 +5,7 @@
     ViewData["Phase"] = ViewData["Title"];
 }
 <section class="intro" aria-labelledby="page-title">
-    <div class="info-anchor">
-        <h1 id="page-title">@(Model.IsAdmin ? "전체 공유" : "내 공유")</h1>
-        @await Html.PartialAsync("_InfoTip", ("공유 목록 관리", "파일별 링크와 만료 상태를 관리합니다.", (string?)null))
-    </div>
+    <h1 id="page-title">@(Model.IsAdmin ? "전체 공유" : "내 공유")</h1>
 </section>
 @if (Model.Error is not null) { <p class="form-error" role="alert">@Model.Error</p> }
 @if (Model.CreatedToken is not null)
