@@ -41,7 +41,7 @@
                 {
                     <form method="post" action="/Shares?handler=Cancel&amp;id=@item.Id" class="action-form" onsubmit="return confirm('공유를 취소하면 이 주소는 즉시 사용할 수 없습니다. 계속할까요?')">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="button-secondary">@(item.Mode == "public" ? "게시 중단" : "취소")</button>
+                        <button type="submit" class="button-secondary user-destructive">@(item.Mode == "public" ? "게시 중단" : "취소")</button>
                     </form>
                 }
             </div>
