@@ -2,7 +2,7 @@
 @model HANKAN.Web.Pages.FilesModel
 @{
     ViewData["Title"] = "공용 저장소";
-    ViewData["Phase"] = "STORAGE / 공용 저장소";
+    ViewData["Phase"] = "공용 저장소";
     ViewData["StorageLayout"] = true;
     var canManage = Model.Current?.IsAdmin == true || Model.Current?.State == "owner";
     var tree = new List<(HANKAN.Web.StoredFolder Folder, int Depth, string Path, string Ids)>();
