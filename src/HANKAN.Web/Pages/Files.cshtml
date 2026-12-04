@@ -664,7 +664,7 @@
     <script src="/js/share-create.js" defer></script>
     <dialog id="new-folder-dialog" class="storage-dialog" aria-labelledby="new-folder-title">
         <h2 id="new-folder-title">새 폴더</h2>
-        <p>현재 위치: @string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</p>
+        <p>현재 위치: <strong>@string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</strong></p>
         <form method="post" action="/Files?handler=CreateFolder">
             @Html.AntiForgeryToken()
             <input type="hidden" name="folderId" value="@Model.Folder.Id" />
@@ -674,7 +674,7 @@
     </dialog>
     <dialog id="upload-dialog" class="storage-dialog" aria-labelledby="upload-title">
         <h2 id="upload-title">파일 업로드</h2>
-        <p>현재 위치: @string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</p>
+        <p>현재 위치: <strong>@string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</strong></p>
         <label>업로드할 파일 <input id="upload-file" type="file" required /></label>
         @Html.AntiForgeryToken()
         <p class="field-help">파일당 최대 99,999,999바이트(약 95.4 MB)</p>
