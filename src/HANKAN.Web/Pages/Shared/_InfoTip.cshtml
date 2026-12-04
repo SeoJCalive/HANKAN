@@ -1,9 +1,17 @@
 @model (string Topic, string Text, string? DescriptionId)
-<details class="info-tip">
-    <summary><span aria-hidden="true">ⓘ</span><span class="visually-hidden">설명 보기: @Model.Topic</span></summary>
-    <p>@Model.Text</p>
-</details>
-@if (Model.DescriptionId is not null)
-{
-    <span class="visually-hidden" id="@Model.DescriptionId">@Model.Text</span>
+@{
+    var id = Model.DescriptionId ?? $"info-{Guid.NewGuid():N}";
 }
+<button class="info-tip" type="button" popovertarget="@id" aria-label="설명 보기: @Model.Topic">ⓘ</button>
+<div id="@id" class="info-tip__panel" popover="auto">
+    <div class="info-tip__content">
+        @if (ViewData["TipContent"] is Microsoft.AspNetCore.Html.IHtmlContent content)
+        {
+            @content
+        }
+        else
+        {
+            <p>@Model.Text</p>
+        }
+    </div>
+</div>

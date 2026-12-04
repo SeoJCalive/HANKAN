@@ -87,7 +87,16 @@
             <div class="storage-selection__summary">
                 <div class="info-anchor">
                     <strong id="selection-count" role="status" aria-live="polite">직접 선택 0개</strong>
-                    @await Html.PartialAsync("_InfoTip", ("파일 선택", "클릭으로 선택 · Ctrl/Command로 추가 · Shift로 범위 선택 · Enter 또는 더블클릭으로 열기·다운로드" + (canManage ? " · 데스크톱에서는 선택 항목을 폴더로 끌어 이동" : ""), "selection-help"))
+                    @{
+                        Func<bool, Microsoft.AspNetCore.Html.IHtmlContent> shortcuts = @<ul class="shortcut-list">
+                            <li>클릭으로 선택</li>
+                            <li><kbd>Ctrl</kbd>/<kbd>Command</kbd>로 추가</li>
+                            <li><kbd>Shift</kbd>로 범위 선택</li>
+                            <li><kbd>Enter</kbd> 또는 더블클릭으로 열기·다운로드</li>
+                            @if (item) { <li>데스크톱에서는 선택 항목을 폴더로 끌어 이동</li> }
+                        </ul>;
+                    }
+                    @await Html.PartialAsync("_InfoTip", ("파일 선택", "", "selection-help"), new ViewDataDictionary(ViewData) { ["TipContent"] = shortcuts(canManage) })
                 </div>
                 <span id="selection-scope" role="status" aria-live="polite">하위 포함 · 폴더 0개 · 파일 0개</span>
                 <span id="selection-download-status" role="status" aria-live="polite" hidden></span>
@@ -177,10 +186,17 @@
             }
             @foreach (var file in Model.Items)
             {
+                var (kind, glyph) = System.IO.Path.GetExtension(file.OriginalName).ToLowerInvariant() switch
+                {
+                    ".txt" or ".md" or ".doc" or ".docx" or ".pdf" or ".rtf" => ("document", "M5 2h9l5 5v15H5z M14 2v6h5 M8 13h8 M8 17h6"),
+                    ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".svg" or ".bmp" or ".heic" => ("image", "M3 4h18v16H3z M3 17l6-7 4 5 3-3 5 6 M16 8h.01"),
+                    ".zip" or ".7z" or ".rar" or ".tar" or ".gz" => ("archive", "M5 2h9l5 5v15H5z M14 2v6h5 M9 3v2h2v2H9v2h2v2H9v2 M8 14h4v4H8z"),
+                    _ => ("other", "M5 2h9l5 5v15H5z M14 2v6h5")
+                };
                 <div class="storage-row" role="group" aria-label="파일 @file.OriginalName" tabindex="0" draggable="@(canManage ? "true" : "false")" data-selection-kind="file" data-selection-id="@file.Id" data-open-url="/Files?handler=Download&amp;id=@file.Id">
                     <div class="storage-row__name">
                         <label class="storage-row__select"><input type="checkbox" aria-label="@file.OriginalName 선택" /></label>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h6" /></svg><span>@file.OriginalName<small class="storage-row__uploader">업로더 · @file.UploaderEmail</small></span>
+                        <svg data-file-kind="@kind" viewBox="0 0 24 24" aria-hidden="true"><path d="@glyph" /></svg><span>@file.OriginalName<small class="storage-row__uploader">업로더 · @await Html.PartialAsync("_EmailAddress", file.UploaderEmail ?? "")</small></span>
                     </div>
                     <span class="storage-row__size" data-label="크기">@await Html.PartialAsync("_ByteSize", (file.SizeBytes, "파일 크기"))</span>
                     <time class="storage-row__date" datetime="@file.CreatedUtc.ToString("O")">@file.CreatedUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm")</time>
@@ -617,17 +633,22 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="FileId" />
             <input type="hidden" name="ExpiresUtc" />
-            <div class="info-anchor">
-                @if (Model.Current?.IsAdmin == true) { <label for="share-mode">공유 방식</label> }
-                else { <strong>공유 방식: 링크 전용</strong> }
-                @await Html.PartialAsync("_InfoTip", ("공유 방식", Model.Current?.IsAdmin == true ? "링크 전용 · 주소를 받은 사람에게 전달합니다. 공개 목록 · 모든 방문자에게 게시하여 주소를 몰라도 찾을 수 있습니다." : "링크 전용 · 주소를 받은 사람에게 전달합니다.", (string?)null))
-            </div>
             @if (Model.Current?.IsAdmin == true)
             {
-                <select id="share-mode" name="Mode" aria-describedby="share-public-warning"><option value="link">링크 전용</option><option value="public">공개 목록</option></select>
+                <fieldset class="share-modes">
+                    <legend>공유 방식</legend>
+                    <label><input type="radio" name="Mode" value="link" checked aria-describedby="share-link-help" /> 링크 전용</label>
+                    <p id="share-link-help" class="field-help">주소를 받은 사람에게 전달합니다.</p>
+                    <label><input type="radio" name="Mode" value="public" aria-describedby="share-public-help share-public-warning" /> 공개 목록</label>
+                    <p id="share-public-help" class="field-help">모든 방문자에게 게시하여 주소를 몰라도 찾을 수 있습니다.</p>
+                </fieldset>
                 <p id="share-public-warning" class="field-help">공개 목록에 게시하면 비밀번호가 있어도 파일명이 공개됩니다.</p>
             }
-            else { <input type="hidden" name="Mode" value="link" /> }
+            else
+            {
+                <div><strong>공유 방식: 링크 전용</strong><p class="field-help">주소를 받은 사람에게 전달합니다.</p></div>
+                <input type="hidden" name="Mode" value="link" />
+            }
             <label>만료 시각 (기본 1일 · 1시간 초과~7일 이내) <input type="datetime-local" required /></label>
             @if (HANKAN.Web.AccessModeRuntime.PasswordsAllowed(HttpContext))
             {
@@ -643,7 +664,7 @@
     <script src="/js/share-create.js" defer></script>
     <dialog id="new-folder-dialog" class="storage-dialog" aria-labelledby="new-folder-title">
         <h2 id="new-folder-title">새 폴더</h2>
-        <p>현재 위치: @string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</p>
+        <p>현재 위치: <strong>@string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</strong></p>
         <form method="post" action="/Files?handler=CreateFolder">
             @Html.AntiForgeryToken()
             <input type="hidden" name="folderId" value="@Model.Folder.Id" />
@@ -653,7 +674,7 @@
     </dialog>
     <dialog id="upload-dialog" class="storage-dialog" aria-labelledby="upload-title">
         <h2 id="upload-title">파일 업로드</h2>
-        <p>현재 위치: @string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</p>
+        <p>현재 위치: <strong>@string.Join(" / ", Model.Folder.Path.Select(crumb => crumb.Id is null ? "공용 저장소" : crumb.Name))</strong></p>
         <label>업로드할 파일 <input id="upload-file" type="file" required /></label>
         @Html.AntiForgeryToken()
         <p class="field-help">파일당 최대 99,999,999바이트(약 95.4 MB)</p>
@@ -851,6 +872,13 @@
         const status = document.getElementById("upload-status");
         const uploadCheck = document.getElementById("upload-check");
         let uploadController = null;
+        let missingFile = false;
+        input.addEventListener("change", () => {
+            if (missingFile && input.files.length) {
+                status.textContent = "";
+                missingFile = false;
+            }
+        });
         function cancelUpload() {
             if (uploadController) {
                 uploadController.abort();
@@ -867,7 +895,8 @@
         });
         button.addEventListener("click", async () => {
             if (uploadController) return;
-            if (!input.files.length) { status.textContent = "파일을 선택하세요."; input.focus(); return; }
+            missingFile = !input.files.length;
+            if (missingFile) { status.textContent = "파일을 선택하세요."; input.focus(); return; }
             const controller = new AbortController();
             uploadController = controller;
             button.disabled = true;
