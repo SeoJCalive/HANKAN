@@ -7,6 +7,9 @@
     var verification = Model.Verification;
     var sequence = verification.FirstSequence is { } first && verification.LastSequence is { } last
         ? $"{first}~{last}" : "없음";
+    var eventSequence = !verification.Ok && verification.FailedEventId.HasValue
+        ? System.Text.RegularExpressions.Regex.Match(verification.Location, @"(?<=, )순번 -?[0-9]+(?=\)?$)")
+        : System.Text.RegularExpressions.Match.Empty;
 }
 <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">감사 기록</h1>
@@ -15,7 +18,7 @@
     <div class="section-heading">
         <div class="info-anchor">
             <h2 id="chain-title">보존 체인 검증</h2>
-            @await Html.PartialAsync("_InfoTip", ("보존 체인 검증", "배포 이후 현재 보존된 사건과 인증된 삭제 경계를 검증합니다. 배포 전 기록과 정상 삭제된 본문의 진실성은 검증하지 않습니다. 서버 실행 계정으로 DPAPI 키 복원과 DB 쓰기가 모두 가능한 접근자는 체인을 다시 계산할 수 있습니다. 키·상태·삭제 구간을 포함한 DB 전체를 과거의 일관된 스냅샷으로 되돌리는 공격은 외부 체크포인트 없이 탐지하지 못합니다. 검증은 읽기 전용이며 체인을 재생성하거나 수동 재시작하지 않습니다.", (string?)null))
+            @await Html.PartialAsync("_InfoTip", ("보존 체인 검증", "배포 이후 현재 보존된 사건과 인증된 삭제 경계를 검증합니다.\n배포 전 기록과 정상 삭제된 본문의 진실성은 검증하지 않습니다.\n서버 실행 계정으로 DPAPI 키 복원과 DB 쓰기가 모두 가능한 접근자는 체인을 다시 계산할 수 있습니다.\n키·상태·삭제 구간을 포함한 DB 전체를 과거의 일관된 스냅샷으로 되돌리는 공격은 외부 체크포인트 없이 탐지하지 못합니다.\n검증은 읽기 전용이며 체인을 재생성하거나 수동 재시작하지 않습니다.", (string?)null))
         </div>
         <a href="/Admin/Audit">다시 검증</a>
     </div>
@@ -28,7 +31,7 @@
         <p>현재 검증 대상인 보존 사건이 없습니다.</p>
     }
     <p role="status"><strong>@(Model.Verification.Ok ? "OK" : "실패")</strong>
-        @Model.Verification.Location @Model.Verification.Reason</p>
+        @(verification.Location[..eventSequence.Index])@if (eventSequence.Success){<strong class="audit-sequence">@eventSequence.Value</strong>}@(verification.Location[(eventSequence.Index + eventSequence.Length)..]) @verification.Reason</p>
     </div>
     <dl class="audit-details">
         <dt>조회·검증 스냅샷</dt>
@@ -72,14 +75,14 @@
                     {
                         <span data-label="시각" class="audit-row__text">CreatedUtc 형식 오류: @item.CreatedUtc</span>
                     }
-                    <span data-label="작업자" class="audit-row__text">@Model.Actor(item)</span>
+                    <span data-label="작업자" class="audit-row__text">@await Html.PartialAsync("_EmailAddress", Model.Actor(item) ?? "")</span>
                     <span data-label="사건" class="audit-row__text">@Model.EventName(item.Action)
                         <small>@item.Action</small>
-                        <small>@(item.Failure is null && item.Id <= Model.Verification.LegacyMaxId && item.ChainSequence is null && item.PreviousMac is null && item.Mac is null
+                        <small class="@(item.Id == verification.FailedEventId && eventSequence.Success && eventSequence.Value == $"순번 {item.ChainSequence}" ? "audit-sequence" : null)">@(item.Failure is null && item.Id <= Model.Verification.LegacyMaxId && item.ChainSequence is null && item.PreviousMac is null && item.Mac is null
                             ? "배포 전: 검증 범위 밖" : $"체인 순번 {item.ChainSequence?.ToString() ?? "없음"}")</small>
                     </span>
                     <span data-label="대상" class="audit-row__text">@(item.TargetId ?? item.FileId ?? "—")</span>
-                    <strong data-label="결과"><span class="state-mark @(item.Result switch { "success" => "state-mark--ok", "failure" => "state-mark--error", _ => "state-mark--off" })">@(item.Result switch { "success" => "성공", "denied" => "거부", "failure" => "실패", _ => "알 수 없는 결과" })</span></strong>
+                    <strong data-label="결과"><span class="state-mark @(item.Result switch { "success" => "state-mark--ok", "denied" or "failure" => "state-mark--error", _ => "state-mark--off" })">@(item.Result switch { "success" => "성공", "denied" => "거부", "failure" => "실패", _ => "알 수 없는 결과" })</span></strong>
                 </div>
             }
         </div>
