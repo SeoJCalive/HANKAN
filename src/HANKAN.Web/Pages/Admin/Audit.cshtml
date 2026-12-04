@@ -7,6 +7,9 @@
     var verification = Model.Verification;
     var sequence = verification.FirstSequence is { } first && verification.LastSequence is { } last
         ? $"{first}~{last}" : "없음";
+    var eventSequence = !verification.Ok && verification.FailedEventId.HasValue
+        ? System.Text.RegularExpressions.Regex.Match(verification.Location, @"(?<=, )순번 -?[0-9]+(?=\)?$)")
+        : System.Text.RegularExpressions.Match.Empty;
 }
 <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">감사 기록</h1>
@@ -28,7 +31,7 @@
         <p>현재 검증 대상인 보존 사건이 없습니다.</p>
     }
     <p role="status"><strong>@(Model.Verification.Ok ? "OK" : "실패")</strong>
-        @Model.Verification.Location @Model.Verification.Reason</p>
+        @(verification.Location[..eventSequence.Index])@if (eventSequence.Success){<strong class="audit-sequence">@eventSequence.Value</strong>}@(verification.Location[(eventSequence.Index + eventSequence.Length)..]) @verification.Reason</p>
     </div>
     <dl class="audit-details">
         <dt>조회·검증 스냅샷</dt>
@@ -75,7 +78,7 @@
                     <span data-label="작업자" class="audit-row__text">@Model.Actor(item)</span>
                     <span data-label="사건" class="audit-row__text">@Model.EventName(item.Action)
                         <small>@item.Action</small>
-                        <small>@(item.Failure is null && item.Id <= Model.Verification.LegacyMaxId && item.ChainSequence is null && item.PreviousMac is null && item.Mac is null
+                        <small class="@(item.Id == verification.FailedEventId && eventSequence.Success && eventSequence.Value == $"순번 {item.ChainSequence}" ? "audit-sequence" : null)">@(item.Failure is null && item.Id <= Model.Verification.LegacyMaxId && item.ChainSequence is null && item.PreviousMac is null && item.Mac is null
                             ? "배포 전: 검증 범위 밖" : $"체인 순번 {item.ChainSequence?.ToString() ?? "없음"}")</small>
                     </span>
                     <span data-label="대상" class="audit-row__text">@(item.TargetId ?? item.FileId ?? "—")</span>
