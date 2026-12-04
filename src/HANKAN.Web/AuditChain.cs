@@ -52,7 +52,7 @@ public sealed class AuditChainRestart
 
 public sealed record AuditVerification(DateTime ExecutedUtc, DateTime? StartedUtc, long LegacyMaxId,
     long? FirstSequence, long? LastSequence, long VerifiedCount, long LegacyCount, bool Ok,
-    string Location, string Reason, IReadOnlyList<AuditChainRestart> Restarts);
+    string Location, string Reason, IReadOnlyList<AuditChainRestart> Restarts, long? FailedEventId = null);
 
 public sealed class AuditIntegrityException(AuditVerification result) : InvalidOperationException(
     $"Audit integrity failure: {result.Location}: {result.Reason}")
@@ -386,8 +386,8 @@ public static class AuditChain
         var now = DateTime.UtcNow;
         long verified = 0, legacy = 0;
         long? first = null, last = null;
-        AuditIntegrityException Fail(string location, string reason) => new(new(now, state?.StartedUtc,
-            state?.LegacyMaxId ?? 0, first, last, verified, legacy, false, location, reason, restarts));
+        AuditIntegrityException Fail(string location, string reason, long? eventId = null) => new(new(now, state?.StartedUtc,
+            state?.LegacyMaxId ?? 0, first, last, verified, legacy, false, location, reason, restarts, eventId));
         try
         {
             var states = ReadRows(db, "AuditChainState").Select(ReadState).ToList();
@@ -427,13 +427,13 @@ public static class AuditChain
             var rows = ReadEvents(db).OrderBy(item => item.ChainSequence).ThenBy(item => item.Id)
                 .Select(item =>
                 {
-                    if (item.Failure is not null) throw Fail(item.Failure.Location, item.Failure.Reason);
+                    if (item.Failure is not null) throw Fail(item.Failure.Location, item.Failure.Reason, item.Id);
                     return item.ToEvent(item.ParseCreatedUtc()!.Value);
                 }).ToList();
             foreach (var row in rows.Where(item => item.ChainSequence is null))
             {
                 if (row.Id > state.LegacyMaxId || row.PreviousMac is not null || row.Mac is not null)
-                    throw Fail($"Id {row.Id}", "배포 경계 이후 서명 누락 또는 불완전한 체인 필드입니다.");
+                    throw Fail($"Id {row.Id}", "배포 경계 이후 서명 누락 또는 불완전한 체인 필드입니다.", row.Id);
                 legacy++;
             }
             var previous = new byte[32];
@@ -447,12 +447,12 @@ public static class AuditChain
                     previous = restarts[index++].EndMac;
                 }
                 if (row.Id <= state.LegacyMaxId)
-                    throw Fail($"Id {row.Id}, 순번 {row.ChainSequence}", "배포 전 행의 체인 필드가 변경되었습니다.");
+                    throw Fail($"Id {row.Id}, 순번 {row.ChainSequence}", "배포 전 행의 체인 필드가 변경되었습니다.", row.Id);
                 if (row.ChainSequence != sequence + 1)
-                    throw Fail($"기대 순번 {sequence + 1} (실제 Id {row.Id}, 순번 {row.ChainSequence})", "순번이 누락·중복되었거나 삭제 구간과 겹칩니다.");
+                    throw Fail($"기대 순번 {sequence + 1} (실제 Id {row.Id}, 순번 {row.ChainSequence})", "순번이 누락·중복되었거나 삭제 구간과 겹칩니다.", row.Id);
                 if (!Same(row.PreviousMac, previous) || row.Mac?.Length != 32 ||
                     !Same(row.Mac, EntryMac(key, state.ChainId, row)))
-                    throw Fail($"Id {row.Id}, 순번 {row.ChainSequence}", "사건 MAC 또는 이전 MAC이 일치하지 않습니다.");
+                    throw Fail($"Id {row.Id}, 순번 {row.ChainSequence}", "사건 MAC 또는 이전 MAC이 일치하지 않습니다.", row.Id);
                 sequence = row.ChainSequence.Value;
                 previous = row.Mac;
                 first ??= sequence;
