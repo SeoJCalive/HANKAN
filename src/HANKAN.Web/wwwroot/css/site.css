@@ -165,6 +165,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     .storage-toolbar__actions, .storage-role { flex: 0 1 auto; min-inline-size: 0; }
     .storage-usage { margin-inline-start: auto; flex: 0 0 clamp(15rem, 25%, 20rem); }
     .storage-usage > .info-anchor { justify-self: end; max-inline-size: 100%; display: flex; align-items: center; }
+    .storage-usage > .info-anchor > .storage-quota { max-width: none; white-space: nowrap; }
 }
 @media (forced-colors: none) {
     .storage-usage meter { appearance: none; border: 1px solid var(--ink-muted); background: var(--surface-muted); }
