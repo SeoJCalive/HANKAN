@@ -872,6 +872,13 @@
         const status = document.getElementById("upload-status");
         const uploadCheck = document.getElementById("upload-check");
         let uploadController = null;
+        let missingFile = false;
+        input.addEventListener("change", () => {
+            if (missingFile && input.files.length) {
+                status.textContent = "";
+                missingFile = false;
+            }
+        });
         function cancelUpload() {
             if (uploadController) {
                 uploadController.abort();
@@ -888,7 +895,8 @@
         });
         button.addEventListener("click", async () => {
             if (uploadController) return;
-            if (!input.files.length) { status.textContent = "파일을 선택하세요."; input.focus(); return; }
+            missingFile = !input.files.length;
+            if (missingFile) { status.textContent = "파일을 선택하세요."; input.focus(); return; }
             const controller = new AbortController();
             uploadController = controller;
             button.disabled = true;
