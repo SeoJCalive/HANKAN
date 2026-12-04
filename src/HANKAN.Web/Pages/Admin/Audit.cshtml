@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = "감사 기록";
     ViewData["Phase"] = "감사 기록";
+    string UtcMinute(DateTime utc) => utc.ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
+    var verification = Model.Verification;
+    var sequence = verification.FirstSequence is { } first && verification.LastSequence is { } last
+        ? $"{first}~{last}" : "없음";
 }
 <section class="intro" aria-labelledby="page-title">
     <h1 id="page-title">감사 기록</h1>
@@ -26,19 +30,23 @@
     <p role="status"><strong>@(Model.Verification.Ok ? "OK" : "실패")</strong>
         @Model.Verification.Location @Model.Verification.Reason</p>
     </div>
-    <div class="audit-details">
-    <p>조회·검증 스냅샷 UTC: @Model.SnapshotUtc.ToString("O")</p>
-    <p>체인 시작 UTC: @(Model.Verification.StartedUtc?.ToString("O") ?? "상태 없음")</p>
-    <p>검증 순번: @(Model.Verification.FirstSequence?.ToString() ?? "없음") ~ @(Model.Verification.LastSequence?.ToString() ?? "없음"),
-        검증 @Model.Verification.VerifiedCount 건, 배포 전 제외 @Model.Verification.LegacyCount 건</p>
-    <p>인증된 정상 삭제 재시작점</p>
-    @if (Model.Verification.Restarts.Count == 0) { <p>없음</p> }
-    @foreach (var restart in Model.Verification.Restarts)
-    {
-        <p>삭제 순번 @restart.StartSequence ~ @restart.EndSequence / 재시작 순번 @(restart.EndSequence + 1) /
-            @restart.Reason / UTC @restart.RecordedUtc.ToString("O")</p>
-    }
-    </div>
+    <dl class="audit-details">
+        <dt>조회·검증 스냅샷</dt>
+        <dd>@UtcMinute(Model.SnapshotUtc)</dd>
+        <dt>체인 시작</dt>
+        <dd>@(verification.StartedUtc is { } started ? UtcMinute(started) : "상태 없음")</dd>
+        <dt>검증 순번</dt>
+        <dd>@sequence (검증 @(verification.VerifiedCount)건, 배포 전 제외 @(verification.LegacyCount)건)</dd>
+        <dt>정상 삭제 재시작점</dt>
+        <dd>
+            @if (verification.Restarts.Count == 0) { <text>없음</text> }
+            @foreach (var restart in verification.Restarts)
+            {
+                <p>삭제 순번 @(restart.StartSequence)~@(restart.EndSequence) / 재시작 순번 @(restart.EndSequence + 1) /
+                    @restart.Reason / @UtcMinute(restart.RecordedUtc)</p>
+            }
+        </dd>
+    </dl>
 </section>
 <section class="status-section" aria-labelledby="audit-title">
     <div class="section-heading">
