@@ -13,7 +13,6 @@ for (const button of document.querySelectorAll("[data-create-share]")) {
         shareForm.reset();
         shareForm.elements.FileId.value = row.dataset.selectionId;
         shareDialog.querySelector("#share-file-name").textContent = button.dataset.createShare;
-        shareDialog.querySelector(".info-tip").open = false;
         const tomorrow = new Date(Date.now() + 86400000);
         localExpiry.value = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
         shareDialog.showModal();
