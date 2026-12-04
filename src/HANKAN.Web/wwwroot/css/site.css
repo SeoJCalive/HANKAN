@@ -380,7 +380,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .button-primary:active { background: color-mix(in srgb, var(--blue) 72%, var(--ink)); }
     & .button-secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
     & .button-secondary:hover, & .button-secondary:active { background: var(--surface-muted); }
-    & .copy-form button, & .file-row__download, & #upload-cancel, & #share-dialog [data-close-dialog],
+    & .copy-form button, & .file-row__download, & #upload-cancel, & .storage-dialog [data-close-dialog], & #delete-selection-cancel,
     & #selection-clear, & #selection-retry, & #selection-download, & #selection-download-zip {
         background: transparent; border-color: transparent; font-weight: 500; text-decoration: underline; text-underline-offset: .2em;
     }
@@ -492,6 +492,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
 
 .hankan-ui.workspace-page {
     --canvas: #f1f3f5;
+    --panel-width: min(calc(100% - 2 * var(--gutter)), var(--content-width));
     --panel-radius: .75rem;
     --panel-pad: clamp(var(--space-4), 3vw, var(--space-8));
     --panel-shadow: 0 1px 3px rgb(25 37 49 / .06);
@@ -520,8 +521,14 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         box-shadow: var(--panel-shadow);
     }
     &:not(.storage-page) .page-shell {
+        width: var(--panel-width);
         margin-block: var(--space-8);
         padding: var(--panel-pad);
+    }
+    & .site-header:has(+ .page-shell .recovery-panel) .site-header__inner {
+        width: var(--panel-width);
+        margin-inline: auto;
+        padding-inline: calc(var(--panel-pad) + 1px);
     }
     &:not(.storage-page) .page-shell:has(.auth-panel) {
         max-width: 30rem;
@@ -535,8 +542,20 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         font-weight: 500;
     }
     & .action-form select { color: var(--ink); font-weight: 600; }
+    & .status-row dt, & .share-modes legend { color: var(--ink-muted); font-weight: 500; }
+    & .status-row dd, & .storage-dialog :is(select, input:not([type=radio], [type=checkbox])) { color: var(--ink); font-weight: 600; }
+    & .storage-dialog > p:has(strong) { color: var(--ink-muted); }
+    & .storage-dialog > p strong { color: var(--ink); }
     & .auth-panel .footnote:first-of-type { padding-top: var(--space-4); border-top: 1px solid var(--line); }
-    & .form-error, & .audit-verdict.state-mark--error { background: var(--error-wash); color: var(--error-ink); }
+    & .form-error, & .audit-verdict.state-mark--error, & .notice.state-mark--error,
+    & #upload-dialog:has(#upload-file:enabled) #upload-status:not(:empty):has(+ #upload-check[hidden]) {
+        background: var(--error-wash);
+        color: var(--error-ink);
+    }
+    & .notice.state-mark { border-radius: var(--radius); }
+    & .notice.state-mark--pending { background: var(--pending-wash); color: var(--pending-ink); }
+    & .lead.state-mark--error, & .share-unavailable::before { color: var(--error-ink); }
+    & .share-unavailable { --mark: var(--mark-error); }
     & .form-error, & .audit-verdict, & .storage-notice { border-radius: var(--radius); }
     & :is(input, select):focus-visible { border-color: var(--blue); outline: 2px solid var(--blue); outline-offset: 2px; }
     & :is(.button-primary, .button-secondary):not(:disabled):active { filter: brightness(.93); }
@@ -582,7 +601,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .audit-pages { margin-bottom: 0; border: 0; padding-bottom: 0; }
 
     @media (hover: hover) {
-        & .storage-row:not(.is-selected, .is-drop-target):hover, & .user-row:hover,
+        & .storage-row:not(.is-selected, .is-drop-target):hover, & .user-row:hover, & .file-row:hover,
         & .audit-row:not(.audit-row--heading, .audit-row--mismatch):hover { background: var(--row-hover); }
     }
     & .storage-row.is-selected, & .storage-row:not(.is-drop-target):active { background: var(--row-pressed); }
@@ -595,7 +614,8 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         & .storage-row__date, & .storage-list-head span:nth-child(3) { justify-self: center; }
     }
     @media (max-width: 600px) {
-        &:not(.storage-page) .page-shell { width: calc(100% - 2 * var(--space-3)); margin-block: var(--space-4); }
+        --panel-width: calc(100% - 2 * var(--space-3));
+        &:not(.storage-page) .page-shell { margin-block: var(--space-4); }
         &:not(.storage-page) .page-shell:has(.auth-panel) { margin-block-start: var(--space-6); }
         & .storage-shell { margin: var(--space-3); }
         & .storage-sidebar { padding: var(--space-2); }

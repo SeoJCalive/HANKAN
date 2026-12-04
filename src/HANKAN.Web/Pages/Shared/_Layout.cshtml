@@ -4,7 +4,6 @@
 @{
     var current = await Access.CurrentAsync(User);
     var page = ViewContext.RouteData.Values["page"] as string;
-    var workspacePage = page is "/Files" or "/Login" or "/Admin/Users" or "/Admin/Audit";
 }
 <!DOCTYPE html>
 <html lang="ko">
@@ -15,7 +14,7 @@
     <title>@ViewData["Title"] · 한칸(HANKAN)</title>
     <link rel="stylesheet" href="/css/site.css" />
 </head>
-<body class="hankan-ui @(ViewData["StorageLayout"] is true ? "storage-page" : "") @(workspacePage ? "workspace-page" : "")">
+<body class="hankan-ui workspace-page @(ViewData["StorageLayout"] is true ? "storage-page" : "")">
     <header class="site-header">
         <div class="site-header__inner">
             <span class="brand"><img src="/icons/hankan-symbol.svg" alt="" />HAN:KAN</span>
