@@ -2,10 +2,9 @@
 @model HANKAN.Web.Pages.Admin.AuditModel
 @{
     ViewData["Title"] = "감사 기록";
-    ViewData["Phase"] = "ADMIN / 감사 기록";
+    ViewData["Phase"] = "감사 기록";
 }
 <section class="intro" aria-labelledby="page-title">
-    <p class="eyebrow">HANKAN / AUDIT</p>
     <h1 id="page-title">감사 기록</h1>
 </section>
 <section class="status-section path-value" aria-labelledby="chain-title">
@@ -16,19 +15,22 @@
         </div>
         <a href="/Admin/Audit">다시 검증</a>
     </div>
-    <p role="status"><strong>@(Model.Verification.Ok
+    <div class="audit-verdict @(Model.Verification.Ok ? "state-mark--ok" : "state-mark--error")">
+    <p role="status" class="state-mark"><strong>@(Model.Verification.Ok
         ? $"보존 기록 {Model.Verification.VerifiedCount:N0}건 일치"
         : $"보존 기록 검증 불일치 · 실패 전 일치 확인 {Model.Verification.VerifiedCount:N0}건")</strong></p>
     @if (Model.Verification.Ok && Model.Verification.VerifiedCount == 0)
     {
         <p>현재 검증 대상인 보존 사건이 없습니다.</p>
     }
+    <p role="status"><strong>@(Model.Verification.Ok ? "OK" : "실패")</strong>
+        @Model.Verification.Location @Model.Verification.Reason</p>
+    </div>
+    <div class="audit-details">
     <p>조회·검증 스냅샷 UTC: @Model.SnapshotUtc.ToString("O")</p>
     <p>체인 시작 UTC: @(Model.Verification.StartedUtc?.ToString("O") ?? "상태 없음")</p>
     <p>검증 순번: @(Model.Verification.FirstSequence?.ToString() ?? "없음") ~ @(Model.Verification.LastSequence?.ToString() ?? "없음"),
         검증 @Model.Verification.VerifiedCount 건, 배포 전 제외 @Model.Verification.LegacyCount 건</p>
-    <p role="status"><strong>@(Model.Verification.Ok ? "OK" : "실패")</strong>
-        @Model.Verification.Location @Model.Verification.Reason</p>
     <p>인증된 정상 삭제 재시작점</p>
     @if (Model.Verification.Restarts.Count == 0) { <p>없음</p> }
     @foreach (var restart in Model.Verification.Restarts)
@@ -36,6 +38,7 @@
         <p>삭제 순번 @restart.StartSequence ~ @restart.EndSequence / 재시작 순번 @(restart.EndSequence + 1) /
             @restart.Reason / UTC @restart.RecordedUtc.ToString("O")</p>
     }
+    </div>
 </section>
 <section class="status-section" aria-labelledby="audit-title">
     <div class="section-heading">
@@ -56,7 +59,7 @@
                 {
                     <p class="path-value">@failure.Location @failure.Reason</p>
                 }
-                <div class="audit-row">
+                <div class="audit-row @(Model.Verification.FailedEventId == item.Id || item.Failure is not null ? "audit-row--mismatch" : "")">
                     @if (item.ParseCreatedUtc() is { } createdUtc)
                     {
                         <time data-label="시각" datetime="@createdUtc.ToString("O")">@createdUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm:ss")</time>
@@ -72,7 +75,7 @@
                             ? "배포 전: 검증 범위 밖" : $"체인 순번 {item.ChainSequence?.ToString() ?? "없음"}")</small>
                     </span>
                     <span data-label="대상" class="audit-row__text">@(item.TargetId ?? item.FileId ?? "—")</span>
-                    <strong data-label="결과">@(item.Result switch { "success" => "성공", "denied" => "거부", "failure" => "실패", _ => "알 수 없는 결과" })</strong>
+                    <strong data-label="결과"><span class="state-mark @(item.Result switch { "success" => "state-mark--ok", "failure" => "state-mark--error", _ => "state-mark--off" })">@(item.Result switch { "success" => "성공", "denied" => "거부", "failure" => "실패", _ => "알 수 없는 결과" })</span></strong>
                 </div>
             }
         </div>

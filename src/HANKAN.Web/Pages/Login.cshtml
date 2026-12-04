@@ -2,11 +2,10 @@
 @model HANKAN.Web.Pages.LoginModel
 @{
     ViewData["Title"] = "로그인";
-    ViewData["Phase"] = "ACCOUNT / 로그인";
+    ViewData["Phase"] = "로그인";
 }
 
 <section class="auth-panel" aria-labelledby="page-title">
-    <p class="eyebrow">HANKAN / ACCOUNT</p>
     <div class="info-anchor">
         <h1 id="page-title">로그인</h1>
         @await Html.PartialAsync("_InfoTip", ("로그인", "계정으로 로그인하면 현재 접근 상태를 확인할 수 있습니다.", (string?)null))

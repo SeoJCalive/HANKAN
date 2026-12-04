@@ -2,10 +2,9 @@
 @model HANKAN.Web.Pages.SharesModel
 @{
     ViewData["Title"] = Model.IsAdmin ? "전체 공유" : "내 공유";
-    ViewData["Phase"] = Model.IsAdmin ? "ADMIN / 전체 공유" : "OWNER / 내 공유";
+    ViewData["Phase"] = ViewData["Title"];
 }
 <section class="intro" aria-labelledby="page-title">
-    <p class="eyebrow">HANKAN / SHARES</p>
     <div class="info-anchor">
         <h1 id="page-title">@(Model.IsAdmin ? "전체 공유" : "내 공유")</h1>
         @await Html.PartialAsync("_InfoTip", ("공유 목록 관리", "파일별 링크와 만료 상태를 관리합니다.", (string?)null))
@@ -28,10 +27,10 @@
     @if (Model.Items.Count == 0) { <p class="empty-state">생성된 공유가 없습니다.</p> }
     @foreach (var item in Model.Items)
     {
-        <article class="user-row">
+        <article class="user-row share-row">
             <div>
                 <h3>@item.Name</h3>
-                <p>@(item.Mode == "public" ? "공개" : "링크 전용") · @item.Creator · 만료 @item.ExpiresUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm") · @item.Status</p>
+                <p>@(item.Mode == "public" ? "공개" : "링크 전용") · @item.Creator · 만료 @item.ExpiresUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm") · <span class="state-mark @(item.Status == "활성" ? "state-mark--ok" : "state-mark--off")">@item.Status</span></p>
             </div>
             <div class="user-actions">
                 @if (item.Status == "활성")
