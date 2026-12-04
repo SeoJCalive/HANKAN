@@ -410,6 +410,8 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .notice.state-mark, & .lead.state-mark { display: flex; gap: var(--space-2); }
     & .form-error { display: flex; align-items: baseline; gap: var(--space-2); background: var(--surface-muted); border: 0; padding: var(--space-3) var(--space-4); }
     & .audit-verdict { margin-top: var(--space-4); padding: var(--space-4); background: var(--surface-muted); }
+    & .audit-verdict.state-mark--error, & .audit-row--mismatch { background: #fbefed; }
+    & .audit-verdict.state-mark--error, & .audit-row--mismatch .audit-row__text[data-label="사건"] { color: #963e35; }
     & .audit-verdict p, & .audit-details p { margin: 0; }
     & .audit-verdict .state-mark { font-size: var(--type-section); gap: var(--space-2); }
     & .audit-verdict p + p { margin-top: var(--space-1); }
@@ -426,7 +428,6 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .audit-row { grid-template-columns: minmax(7rem,1.1fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr) minmax(4rem,.55fr); gap: var(--space-3); font-size: var(--type-body); }
     & .audit-row--heading { color: var(--ink-muted); font-size: var(--type-small); padding-block: var(--space-2); }
     & .audit-row small { display: block; color: var(--ink-muted); font-size: var(--type-small); }
-    & .audit-row--mismatch { background: var(--surface-muted); }
     & .audit-row--mismatch .audit-row__text[data-label="사건"] { font-weight: 700; }
     & .share-unavailable { --mark: var(--mark-off); max-width: 38rem; margin: clamp(var(--space-8), 14vh, 8rem) auto; text-align: center; }
     & .share-unavailable::before { width: var(--space-12); height: var(--space-12); margin-bottom: var(--space-4); color: var(--ink-muted); }
