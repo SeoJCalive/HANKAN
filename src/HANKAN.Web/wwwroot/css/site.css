@@ -375,6 +375,10 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .storage-main { padding: var(--space-8) var(--gutter) var(--space-12); }
     & .storage-breadcrumb { margin-bottom: var(--space-4); }
     & .storage-usage { gap: 0; font-size: var(--type-small); color: var(--ink-muted); }
+    & .storage-usage meter { appearance: none; height: .375rem; overflow: hidden; border: 0; border-radius: .25rem; background: var(--line); }
+    & .storage-usage meter::-webkit-meter-bar { height: 100%; border: 0; background: var(--line); }
+    & .storage-usage meter::-webkit-meter-optimum-value { background: var(--ink-muted); }
+    & .storage-usage meter::-moz-meter-bar { background: var(--ink-muted); }
     & .storage-selection { padding: var(--space-2) var(--space-4); border: 0; }
     & .storage-selection__summary { gap: 0; }
     & .storage-selection__summary > span { color: var(--ink-muted); }
