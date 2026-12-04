@@ -196,7 +196,7 @@
                 <div class="storage-row" role="group" aria-label="파일 @file.OriginalName" tabindex="0" draggable="@(canManage ? "true" : "false")" data-selection-kind="file" data-selection-id="@file.Id" data-open-url="/Files?handler=Download&amp;id=@file.Id">
                     <div class="storage-row__name">
                         <label class="storage-row__select"><input type="checkbox" aria-label="@file.OriginalName 선택" /></label>
-                        <svg data-file-kind="@kind" viewBox="0 0 24 24" aria-hidden="true"><path d="@glyph" /></svg><span>@file.OriginalName<small class="storage-row__uploader">업로더 · @file.UploaderEmail</small></span>
+                        <svg data-file-kind="@kind" viewBox="0 0 24 24" aria-hidden="true"><path d="@glyph" /></svg><span>@file.OriginalName<small class="storage-row__uploader">업로더 · @await Html.PartialAsync("_EmailAddress", file.UploaderEmail ?? "")</small></span>
                     </div>
                     <span class="storage-row__size" data-label="크기">@await Html.PartialAsync("_ByteSize", (file.SizeBytes, "파일 크기"))</span>
                     <time class="storage-row__date" datetime="@file.CreatedUtc.ToString("O")">@file.CreatedUtc.ToLocalTime().ToString("yyyy.MM.dd HH:mm")</time>

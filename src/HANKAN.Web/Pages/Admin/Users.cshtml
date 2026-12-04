@@ -22,7 +22,7 @@
         <article class="user-row">
             <div class="user-identity">
                 <span class="user-initial" data-initial="@System.Globalization.StringInfo.GetNextTextElement(account.Email ?? "").ToUpperInvariant()" aria-hidden="true"></span>
-                <h3>@account.Email</h3>
+                <h3>@await Html.PartialAsync("_EmailAddress", account.Email ?? "")</h3>
                 <p>상태: <span class="state-mark state-mark--@(account.AccessState switch { "unrequested" => "idle", "pending" => "pending", "viewer" or "owner" => "ok", "expelled" => "off", _ => "error" })">@(account.AccessState switch { "unrequested" => "미신청", "pending" => "승인 대기", "rejected" => "거절", "viewer" => "VIEWER", "owner" => "OWNER", "expelled" => "추방", _ => "확인 필요" })</span>
                     @if (account.AccessState == "pending") { <span> · 신청: @account.RequestedRole</span> }
                 </p>
