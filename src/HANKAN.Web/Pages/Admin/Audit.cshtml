@@ -55,10 +55,6 @@
             <div class="audit-row audit-row--heading" aria-hidden="true"><span>시각</span><span>작업자</span><span>사건</span><span>대상 ID</span><span>결과</span></div>
             @foreach (var item in Model.Items)
             {
-                @if (item.Failure is { } failure)
-                {
-                    <p class="path-value">@failure.Location @failure.Reason</p>
-                }
                 <div class="audit-row @(Model.Verification.FailedEventId == item.Id || item.Failure is not null ? "audit-row--mismatch" : "")">
                     @if (item.ParseCreatedUtc() is { } createdUtc)
                     {

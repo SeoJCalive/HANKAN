@@ -19,7 +19,10 @@
     <header class="site-header">
         <div class="site-header__inner">
             <span class="brand">HAN:KAN</span>
-            <span class="phase-label">@(ViewData["Phase"] ?? "HANKAN / 02")</span>
+            @if (!visualSample)
+            {
+                <span class="phase-label">@(ViewData["Phase"] ?? "HANKAN / 02")</span>
+            }
             @if (Setup.State == HANKAN.Web.SetupState.Ready)
             {
                 <nav class="header-nav" aria-label="주요 메뉴">
