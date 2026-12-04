@@ -459,3 +459,115 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         & .status-row dt, & .status-row dd { padding-inline: var(--space-2); }
     }
 }
+
+.hankan-ui.workspace-page {
+    --canvas: #f1f3f5;
+    --panel-radius: .75rem;
+    --panel-pad: clamp(var(--space-4), 3vw, var(--space-8));
+    --panel-shadow: 0 1px 3px rgb(25 37 49 / .06);
+    --row-hover: #f7f8f9;
+    --row-pressed: #e8ebee;
+    --pending-ink: #8a4a12;
+    --pending-wash: #fff0db;
+    --ok-ink: #246345;
+    --ok-wash: #e7f3ec;
+    --error-ink: #943b35;
+    --error-wash: #faeae7;
+    --folder-ink: #986921;
+    --document-ink: #41638a;
+    --image-ink: #417767;
+    --archive-ink: #80608d;
+    --initial-ink: #465966;
+    --initial-wash: #e8edf0;
+    --feedback: 120ms ease-out;
+    background: var(--canvas);
+
+    & .site-header { background: var(--surface); box-shadow: var(--panel-shadow); }
+    &:not(.storage-page) .page-shell, & .storage-main, & .storage-sidebar {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--panel-radius);
+        box-shadow: var(--panel-shadow);
+    }
+    &:not(.storage-page) .page-shell {
+        margin-block: var(--space-8);
+        padding: var(--panel-pad);
+    }
+    &:not(.storage-page) .page-shell:has(.auth-panel) {
+        max-width: 30rem;
+        margin-block: clamp(var(--space-8), 8vh, 6rem);
+        padding: var(--gutter);
+    }
+    & .intro { margin-bottom: var(--space-4); }
+    & .section-heading { border-color: var(--line); }
+    & :is(.setup-form, .action-form, .storage-dialog) label, & .storage-sidebar h2, & .audit-row--heading {
+        color: var(--ink-muted);
+        font-weight: 500;
+    }
+    & .action-form select { color: var(--ink); font-weight: 600; }
+    & .auth-panel .footnote:first-of-type { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+    & .form-error, & .audit-verdict.state-mark--error { background: var(--error-wash); color: var(--error-ink); }
+    & .form-error, & .audit-verdict, & .storage-notice { border-radius: var(--radius); }
+    & :is(input, select):focus-visible { border-color: var(--blue); outline: 2px solid var(--blue); outline-offset: 2px; }
+    & :is(.button-primary, .button-secondary):not(:disabled):active { filter: brightness(.93); }
+
+    & .storage-shell { gap: var(--space-4); margin: var(--space-4); align-items: start; }
+    & .storage-main { padding: var(--panel-pad); }
+    & .storage-sidebar { padding: var(--space-4) var(--space-3); }
+    & .storage-sidebar h2 { padding-inline: var(--space-2); }
+    & .storage-list { padding-bottom: 0; }
+    & .storage-selection { border-radius: var(--radius); }
+    & .storage-list-head { background: var(--surface); }
+    & :is(.storage-tree-link, [data-selection-kind="folder"]) svg { color: var(--folder-ink); }
+    & .storage-row__name svg { fill: color-mix(in srgb, currentColor 10%, var(--surface)); stroke-linecap: round; }
+    & [data-file-kind="document"] { color: var(--document-ink); }
+    & [data-file-kind="image"] { color: var(--image-ink); }
+    & [data-file-kind="archive"] { color: var(--archive-ink); }
+    & [data-file-kind="other"] { color: var(--ink-muted); }
+    & .storage-row__size { color: var(--ink); }
+    & :is(.storage-notice, #upload-status:not(:empty)) { background: var(--surface-muted); border: 0; padding: var(--space-3) var(--space-4); }
+
+    & .user-row:not(.share-row) { align-items: center; padding-inline: var(--space-2); }
+    & .user-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); align-items: center; }
+    & .user-initial {
+        display: grid; grid-row: span 2; place-items: center; width: var(--space-8); height: var(--space-8);
+        border-radius: 50%; background: var(--initial-wash); color: var(--initial-ink); font-weight: 650;
+    }
+    & .user-initial::before { content: attr(data-initial); }
+    & .user-identity p { grid-column: 2; margin: 0; }
+    & :is(.user-row, .audit-row) .state-mark {
+        align-items: center; padding: .125rem var(--space-2); border-radius: 1em; background: var(--surface-muted);
+        color: var(--ink-muted); font-size: var(--type-small); line-height: 1.5; white-space: nowrap;
+    }
+    & :is(.user-row, .audit-row) .state-mark--ok { background: var(--ok-wash); color: var(--ok-ink); }
+    & :is(.user-row, .audit-row) .state-mark--error { background: var(--error-wash); color: var(--error-ink); }
+    & .user-row .state-mark--pending { background: var(--pending-wash); color: var(--pending-ink); }
+    & .audit-details dd { font-weight: 600; }
+    & .audit-verdict.state-mark--ok { background: var(--ok-wash); color: var(--ok-ink); }
+    & .audit-row--mismatch { background: var(--error-wash); }
+    & .audit-row--mismatch .audit-row__text[data-label="사건"] { color: var(--error-ink); }
+    & .audit-pages { margin-bottom: 0; border: 0; padding-bottom: 0; }
+
+    @media (hover: hover) {
+        & .storage-row:not(.is-selected, .is-drop-target):hover, & .user-row:hover,
+        & .audit-row:not(.audit-row--heading, .audit-row--mismatch):hover { background: var(--row-hover); }
+    }
+    & .storage-row.is-selected, & .storage-row:not(.is-drop-target):active { background: var(--row-pressed); }
+    @media (prefers-reduced-motion: no-preference) {
+        & :is(.button-primary, .button-secondary, .storage-row, .user-row, .audit-row) { transition: background-color var(--feedback), filter var(--feedback); }
+    }
+    @media (width > 600px) {
+        & .audit-row { grid-template-columns: minmax(7rem,1.15fr) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,.8fr) minmax(4rem,.55fr); }
+        & .storage-row__size, & .storage-list-head span:nth-child(2) { text-align: end; }
+        & .storage-row__date, & .storage-list-head span:nth-child(3) { justify-self: center; }
+    }
+    @media (max-width: 600px) {
+        &:not(.storage-page) .page-shell { width: calc(100% - 2 * var(--space-3)); margin-block: var(--space-4); }
+        & .storage-shell { gap: var(--space-3); margin: var(--space-3); }
+        & .storage-sidebar { padding: var(--space-2); }
+        & .user-row { gap: var(--space-3); }
+        & .user-actions .action-form { max-width: 100%; }
+        & .audit-details { column-gap: var(--space-2); }
+        & .audit-row [data-label]::before { color: var(--ink-muted); font-weight: 400; }
+    }
+}
