@@ -1,0 +1,9 @@
+@model string
+@if (!Model.Contains('@'))
+{
+    @Model
+}
+else
+{
+    <span class="email-address">@foreach (var part in System.Text.RegularExpressions.Regex.Split(Model, @"(?<=[@.])")){<span>@part</span><wbr />}</span>
+}

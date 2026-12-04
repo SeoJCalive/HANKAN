@@ -138,6 +138,8 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
 .audit-row { display: grid; grid-template-columns: 11rem minmax(8rem, 1fr) minmax(11rem, 1.3fr) minmax(8rem, 1fr) 4rem; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--line); font-size: var(--type-small); }
 .audit-row--heading { background: var(--surface-muted); font-weight: 700; }
 .audit-row__text { overflow-wrap: anywhere; }
+.email-address { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+.email-address > span { white-space: nowrap; }
 .audit-pages { margin-top: var(--space-8); }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -230,6 +232,10 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     .info-tip__panel {
         anchor-name: --info-panel; inset: auto; position-area: block-end span-all; position-try: most-height flip-block;
         align-self: start; justify-self: anchor-center; margin: var(--space-2); max-height: stretch;
+    }
+    .storage-usage .info-tip__panel {
+        position-area: block-end span-inline-start; justify-self: end; margin-inline: var(--space-4) 0;
+        max-width: min(20rem, calc(100% - var(--space-4)));
     }
     .info-tip__panel::before {
         content: ""; position: fixed; left: anchor(--info-trigger center);
@@ -584,7 +590,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         & :is(.button-primary, .button-secondary, .storage-row, .user-row, .audit-row) { transition: background-color var(--feedback), filter var(--feedback); }
     }
     @media (width > 600px) {
-        & .audit-row { grid-template-columns: minmax(7rem,1.15fr) minmax(0,1.15fr) minmax(0,1.7fr) minmax(0,.8fr) minmax(4rem,.55fr); }
+        & .audit-row { grid-template-columns: minmax(7rem,1.15fr) minmax(10.5rem,1.15fr) minmax(0,1.7fr) minmax(0,.8fr) minmax(4rem,.55fr); }
         & .storage-row__size, & .storage-list-head span:nth-child(2) { text-align: end; }
         & .storage-row__date, & .storage-list-head span:nth-child(3) { justify-self: center; }
     }
