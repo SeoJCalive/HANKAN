@@ -542,6 +542,7 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
         font-weight: 500;
     }
     & .action-form select { color: var(--ink); font-weight: 600; }
+    & .access-form .role-options label { color: var(--ink); font-weight: 700; }
     & .status-row dt, & .share-modes legend { color: var(--ink-muted); font-weight: 500; }
     & .status-row dd, & .storage-dialog :is(select, input:not([type=radio], [type=checkbox])) { color: var(--ink); font-weight: 600; }
     & .storage-dialog > p:has(strong) { color: var(--ink-muted); }
