@@ -408,7 +408,16 @@ h1 { margin: 0; font-size: var(--type-display); font-weight: 900; letter-spacing
     & .audit-verdict p, & .audit-details p { margin: 0; }
     & .audit-verdict .state-mark { font-size: var(--type-section); gap: var(--space-2); }
     & .audit-verdict p + p { margin-top: var(--space-1); }
-    & .audit-details { margin: var(--space-3) 0 var(--space-8); color: var(--ink-muted); font-size: var(--type-small); }
+    & .audit-details {
+        display: grid;
+        grid-template-columns: fit-content(40%) minmax(0, 1fr);
+        align-items: baseline;
+        gap: var(--space-2) var(--space-6);
+        margin: var(--space-4) 0 var(--space-8);
+    }
+    & .audit-details dt { color: var(--ink-muted); font-size: var(--type-small); }
+    & .audit-details dd { margin: 0; }
+    & .audit-details dd p + p { margin-top: var(--space-2); }
     & .audit-row { grid-template-columns: minmax(7rem,1.1fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr) minmax(4rem,.55fr); gap: var(--space-3); font-size: var(--type-body); }
     & .audit-row--heading { color: var(--ink-muted); font-size: var(--type-small); padding-block: var(--space-2); }
     & .audit-row small { display: block; color: var(--ink-muted); font-size: var(--type-small); }
