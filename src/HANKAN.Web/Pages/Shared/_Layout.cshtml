@@ -18,7 +18,7 @@
 <body class="@(ViewData["StorageLayout"] is true ? "storage-page" : "") @(visualSample ? "visual-sample" : "")">
     <header class="site-header">
         <div class="site-header__inner">
-            <span class="brand">HAN:KAN</span>
+            <span class="brand"><img src="/icons/hankan-symbol.svg" alt="" />HAN:KAN</span>
             @if (!visualSample)
             {
                 <span class="phase-label">@(ViewData["Phase"] ?? "HANKAN / 02")</span>
