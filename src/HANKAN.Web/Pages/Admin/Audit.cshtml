@@ -75,7 +75,7 @@
                     {
                         <span data-label="시각" class="audit-row__text">CreatedUtc 형식 오류: @item.CreatedUtc</span>
                     }
-                    <span data-label="작업자" class="audit-row__text">@Model.Actor(item)</span>
+                    <span data-label="작업자" class="audit-row__text">@await Html.PartialAsync("_EmailAddress", Model.Actor(item) ?? "")</span>
                     <span data-label="사건" class="audit-row__text">@Model.EventName(item.Action)
                         <small>@item.Action</small>
                         <small class="@(item.Id == verification.FailedEventId && eventSequence.Success && eventSequence.Value == $"순번 {item.ChainSequence}" ? "audit-sequence" : null)">@(item.Failure is null && item.Id <= Model.Verification.LegacyMaxId && item.ChainSequence is null && item.PreviousMac is null && item.Mac is null
